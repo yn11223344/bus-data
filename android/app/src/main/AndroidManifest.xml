@@ -6,8 +6,8 @@
 
     <application
         android:allowBackup="true"
-        android:label="厂车"
-        android:icon="@android:drawable/ic_menu_compass"
+        android:label="@string/app_name"
+        android:icon="@mipmap/ic_launcher"
         android:supportsRtl="true"
         android:usesCleartextTraffic="false"
         android:theme="@style/AppTheme">
