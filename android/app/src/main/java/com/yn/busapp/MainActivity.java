@@ -4,17 +4,20 @@ import android.app.Activity;
 import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
+import android.webkit.WebResourceError;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 
-/** 光联厂车 · WebView 外壳(加载线上页面,自动跟随数据更新) */
+/** 光联厂车 · WebView 外壳(加载线上页面,断网回退到内置离线页) */
 public class MainActivity extends Activity {
 
     private static final String APP_URL = "https://yn11223344.github.io/bus-data/";
+    private static final String FALLBACK_URL = "file:///android_asset/index.html";
 
     private WebView web;
+    private boolean fellBack = false;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -25,8 +28,9 @@ public class MainActivity extends Activity {
         s.setDomStorageEnabled(true);
         s.setCacheMode(WebSettings.LOAD_DEFAULT);
         s.setSupportMultipleWindows(false);
+        s.setAllowFileAccess(true);   // 允许读取 assets 内置页面
         web.setWebViewClient(new WebViewClient() {
-            /** 页面里的 tel: / mailto: 等交给系统处理,不要当成网页去加载(否则会白屏) */
+            /** tel:/mailto: 等交给系统处理,不要当成网页去加载(否则白屏) */
             @Override
             public boolean shouldOverrideUrlLoading(WebView view, String url) {
                 return handleUrl(url);
@@ -35,6 +39,15 @@ public class MainActivity extends Activity {
             @Override
             public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest req) {
                 return handleUrl(req.getUrl() == null ? null : req.getUrl().toString());
+            }
+
+            /** 断网等加载失败时,回退到内置的离线页面,避免白屏 */
+            @Override
+            public void onReceivedError(WebView view, WebResourceRequest request, WebResourceError error) {
+                if (request.isForMainFrame() && !fellBack) {
+                    fellBack = true;
+                    view.loadUrl(FALLBACK_URL);
+                }
             }
         });
         setContentView(web);
